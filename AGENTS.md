@@ -6,7 +6,7 @@ Apply these instructions throughout this Unity project alongside the user's glob
 
 The product is a Malay-language science learning environment with lessons, interactive experiments, and quizzes. The design should help learners understand a concept, perform a procedure, and interpret feedback. Every screen should feel part of the same virtual laboratory.
 
-The authoritative revamp plan is [IMPLEMENTATION.md](IMPLEMENTATION.md). Its unchecked tasks describe future work, not implemented features. Historical dashboard notes under `docs/ai/` describe earlier work; inspect current assets before relying on them.
+The authoritative revamp plan is [IMPLEMENTATION.md](docs/notes/IMPLEMENTATION.md). Its unchecked tasks describe future work, not implemented features. Historical dashboard notes under `docs/ai/` describe earlier work; inspect current assets before relying on them.
 
 ## Project facts and boundaries
 
@@ -105,4 +105,4 @@ For each implemented slice, inspect the actual Game view and record the resoluti
 
 After C# changes, validate scripts, wait for compilation, and inspect Console errors. Record pre-existing failures separately. Complete a desktop player smoke test before calling the whole revamp complete. Documentation-only changes require document checks, not a claimed runtime test.
 
-Keep implementation status and evidence in [IMPLEMENTATION.md](IMPLEMENTATION.md). Update nearby guides only when their described behavior changes. Report what changed, where a human edits common settings, what was verified, and any remaining limitations.
+Keep implementation status and evidence in [IMPLEMENTATION.md](docs/notes/IMPLEMENTATION.md). Update nearby guides only when their described behavior changes. Report what changed, where a human edits common settings, what was verified, and any remaining limitations.
