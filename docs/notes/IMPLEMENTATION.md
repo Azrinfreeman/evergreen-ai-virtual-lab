@@ -2,7 +2,7 @@
 
 Status: implementation in progress. Live baseline inspection has started; the full revamp is not complete. Verified changes and remaining checks are recorded below.
 
-Updated: 2026-11-12. This is the authoritative plan for the full science UI revamp. [AGENTS.md](AGENTS.md) defines the lasting design and development rules. Keep progress and evidence here during implementation; do not treat a written task as completed work.
+Updated: 2026-11-12. This is the authoritative plan for the full science UI revamp. [AGENTS.md](../../AGENTS.md) defines the lasting design and development rules. Keep progress and evidence here during implementation; do not treat a written task as completed work.
 
 Next proposal (2026-11-10, not approved or started): [UI_REVAMP_PLAN.md](UI_REVAMP_PLAN.md) covers wayfinding, a colour system with meaning, and game feel across all screens. Record its evidence here once phases begin.
 
@@ -51,7 +51,7 @@ Inspected on 2026-11-08 through source, settings, and targeted serialized-asset 
 | Reusable art/type | `Assets/UI/Dashboard/`, `Assets/UI/bg2.jpg`, `Assets/fonts/`, `Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset`. Inspect existing sprites and TMP materials before adding assets. |
 | Scaling | Targeted searches show 1920 × 1080 reference canvases. Login, Dashboard, and akt4 have match 0; Uji Diri 1 has match 1. This is not a complete canvas inventory. |
 
-Useful historical context: [dashboard polish plan](docs/ai/dashboard-ui-polish-plan.md), [project state](docs/ai/project-state.md), [script map](docs/ai/script-map.md), [scene map](docs/ai/scene-map.md), and [QA report](docs/ai/qa-report.md). These are dated records. The scene map's build-list warning is superseded by the currently inspected build settings. The dashboard plan's final status reports match 0; do not copy its earlier proposal to set every canvas to 0.5.
+Useful historical context: [dashboard polish plan](../ai/dashboard-ui-polish-plan.md), [project state](../ai/project-state.md), [script map](../ai/script-map.md), [scene map](../ai/scene-map.md), and [QA report](../ai/qa-report.md). These are dated records. The scene map's build-list warning is superseded by the currently inspected build settings. The dashboard plan's final status reports match 0; do not copy its earlier proposal to set every canvas to 0.5.
 
 ## Decisions and assumptions
 

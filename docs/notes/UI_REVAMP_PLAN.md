@@ -1,6 +1,6 @@
 # Evergreen STEM VirtualLab — UI and Game-Feel Revamp Proposal
 
-Status (2026-11-12): **Phases 1 to 4 are implemented**, with the deviations recorded in [IMPLEMENTATION.md](IMPLEMENTATION.md) (for example text-only cards, no hover lift, the "Pembantu" label replaced by "Tetapan"). Phase 5 is mostly done: the complete guide is at `docs/tutorial/ui-feel.md`, 10/10 EditMode tests pass, `Temp/ScienceUIBuild/Evergreen.exe` builds cleanly and passes a 1280×720 startup check, and A1 local progress (the "Selesai" badges plus a "Set semula kemajuan" reset in Tetapan) is implemented and scripted-verified; interactive standalone play, the full six-resolution matrix on newer pages, and the approvals A9 and A10 remain open. The checkboxes below were not ticked as work landed, so read the evidence log, not the boxes. Originally written 2026-11-10 after a full Play Mode scan as a proposal. Owner approval is required before any phase starts, and items marked **Needs approval** also conflict with, or extend, [AGENTS.md](AGENTS.md).
+Status (2026-11-12): **Phases 1 to 4 are implemented**, with the deviations recorded in [IMPLEMENTATION.md](IMPLEMENTATION.md) (for example text-only cards, no hover lift, the "Pembantu" label replaced by "Tetapan"). Phase 5 is mostly done: the complete guide is at `docs/tutorial/ui-feel.md`, 10/10 EditMode tests pass, `Temp/ScienceUIBuild/Evergreen.exe` builds cleanly and passes a 1280×720 startup check, and A1 local progress (the "Selesai" badges plus a "Set semula kemajuan" reset in Tetapan) is implemented and scripted-verified; interactive standalone play, the full six-resolution matrix on newer pages, and the approvals A9 and A10 remain open. The checkboxes below were not ticked as work landed, so read the evidence log, not the boxes. Originally written 2026-11-10 after a full Play Mode scan as a proposal. Owner approval is required before any phase starts, and items marked **Needs approval** also conflict with, or extend, [AGENTS.md](../../AGENTS.md).
 
 Audience: learners around 16 years old. Target feel: a real working lab that is professional enough to trust and responsive enough to be fun. "Fun" here means the interface reacts clearly to what the learner does. It does not mean decoration.
 
@@ -110,7 +110,7 @@ Where it is edited: Button colour blocks become Unity **Preset** assets under `A
 
 ## 4. Type, spacing, and control states
 
-Keep the rules already in [AGENTS.md](AGENTS.md): LiberationSans for body and controls, FredokaOne for short identity headings only, 8-unit spacing, and sizes at 1920 × 1080 of 48–60 for titles, 36 for sections, 28–32 for body, and 22–24 for labels.
+Keep the rules already in [AGENTS.md](../../AGENTS.md): LiberationSans for body and controls, FredokaOne for short identity headings only, 8-unit spacing, and sizes at 1920 × 1080 of 48–60 for titles, 36 for sections, 28–32 for body, and 22–24 for labels.
 
 Additions:
 
@@ -248,7 +248,7 @@ Reuse the existing `yay`, `claps`, and `salah` sources in the quizzes. A soft dr
 
 ## 7. Ideas that need owner approval
 
-These either conflict with [AGENTS.md](AGENTS.md) as written, change behaviour, or add a new feature. Nothing here starts without a yes.
+These either conflict with [AGENTS.md](../../AGENTS.md) as written, change behaviour, or add a new feature. Nothing here starts without a yes.
 
 | # | Idea | Conflict or reason | Recommendation |
 |---|---|---|---|
