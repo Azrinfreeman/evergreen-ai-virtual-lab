@@ -69,7 +69,7 @@ public sealed class UiExperimentGuide : MonoBehaviour
     private readonly Dictionary<Transform, Vector3> scaleRestore = new Dictionary<Transform, Vector3>();
     private Coroutine hintRoutine;
     private Coroutine messageRoutine;
-    private TriggerCue? activeCue;
+    private readonly List<TriggerCue> activeCues = new List<TriggerCue>();
     private Transform idlePage;
     private float lastInputTime;
     private bool idleHintShown;
@@ -113,7 +113,7 @@ public sealed class UiExperimentGuide : MonoBehaviour
             if (hintRoutine != null && !IsHintButtonClick()) StopHint();
             // A cue shown by Petunjuk or idle time ends on the next input; a drag cue stays
             // until the drag ends.
-            if (activeCue != null && !dragging && !IsHintButtonClick()) DeactivateCue();
+            if (activeCues.Count > 0 && !dragging && !IsHintButtonClick()) DeactivateCue();
         }
 
         if (!idleHintShown && !dragging && idleSeconds > 0f && page != null && Time.unscaledTime - lastInputTime >= idleSeconds)
@@ -127,12 +127,12 @@ public sealed class UiExperimentGuide : MonoBehaviour
     {
         StopHint();
         Transform page = ActivePage();
-        TriggerCue? cue = CueFor(page, null);
-        if (cue != null) ActivateCue(cue.Value, false);
+        List<TriggerCue> cues = CuesFor(page, null);
+        if (cues.Count > 0) ActivateCues(cues, false);
         List<Transform> targets = HintTargets(page);
         if (targets.Count == 0) return;
         hintRoutine = StartCoroutine(PulseTargets(targets));
-        if (cue == null) ShowMessage(hintMessage);
+        if (cues.Count == 0) ShowMessage(hintMessage);
     }
 
     private void OnBeganDrag(DragController item)
@@ -142,13 +142,13 @@ public sealed class UiExperimentGuide : MonoBehaviour
         StopHint();
         ClearGlow();
         HideMessage();
-        TriggerCue? cue = null;
+        DeactivateCue();
         Transform page = ActivePage();
-        if (page != null && item.transform.IsChildOf(page)) cue = CueFor(page, item.name);
-        if (cue != null)
+        List<TriggerCue> cues = page != null && item.transform.IsChildOf(page) ? CuesFor(page, item.name) : new List<TriggerCue>();
+        if (cues.Count > 0)
         {
-            // The outline is the feedback on trigger pages; it stays until the drag ends.
-            ActivateCue(cue.Value, true);
+            // The outlines are the feedback on trigger pages; they stay until the drag ends.
+            ActivateCues(cues, true);
             return;
         }
         foreach (ItemSlot slot in OpenSlots(ActivePage()))
@@ -300,26 +300,30 @@ public sealed class UiExperimentGuide : MonoBehaviour
         glowRestore.Clear();
     }
 
-    private TriggerCue? CueFor(Transform page, string itemName)
+    /// <summary>Every cue for this page (and item, while dragging) whose target is still active.
+    /// A receiver that has already been used is usually deactivated by its own script, so its ring is skipped.</summary>
+    private List<TriggerCue> CuesFor(Transform page, string itemName)
     {
-        if (page == null) return null;
+        var cues = new List<TriggerCue>();
+        if (page == null) return cues;
         foreach (TriggerCue cue in triggerCues)
         {
-            if (cue.target == null) continue;
+            if (cue.target == null || !cue.target.gameObject.activeInHierarchy) continue;
             bool pageMatch = cue.pageName == "*" || cue.pageName == page.name;
             if (!pageMatch) continue;
-            if (itemName == null) return cue;
-            bool itemMatch = string.IsNullOrEmpty(cue.itemName) || cue.itemName == "*" || cue.itemName == itemName;
-            if (itemMatch) return cue;
+            bool itemMatch = itemName == null || string.IsNullOrEmpty(cue.itemName) || cue.itemName == "*" || cue.itemName == itemName;
+            if (itemMatch) cues.Add(cue);
         }
-        return null;
+        return cues;
     }
 
-    private void ActivateCue(TriggerCue cue, bool persist)
+    private void ActivateCues(List<TriggerCue> cues, bool persist)
     {
-        activeCue = cue;
-        if (cue.outline != null && cue.target != null)
+        DeactivateCue();
+        foreach (TriggerCue cue in cues)
         {
+            activeCues.Add(cue);
+            if (cue.outline == null) continue;
             cue.outline.raycastTarget = false;
             cue.outline.transform.SetParent(cue.target.parent, false);
             var rt = (RectTransform)cue.outline.transform;
@@ -332,15 +336,16 @@ public sealed class UiExperimentGuide : MonoBehaviour
             cue.outline.gameObject.SetActive(true);
             cue.outline.transform.SetAsLastSibling();
         }
-        ShowMessage(cue.label, persist);
+        ShowMessage(cues[0].label, persist);
     }
 
     private void DeactivateCue()
     {
-        if (activeCue == null) return;
-        Image outline = activeCue.Value.outline;
-        if (outline != null && outline.gameObject != null) outline.gameObject.SetActive(false);
-        activeCue = null;
+        foreach (TriggerCue cue in activeCues)
+        {
+            if (cue.outline != null) cue.outline.gameObject.SetActive(false);
+        }
+        activeCues.Clear();
     }
 
     private void ShowMessage(string text)
