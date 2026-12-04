@@ -31,7 +31,7 @@ public class NextExperimentController : MonoBehaviour
 
     public void tamat()
     {
-        SceneManager.LoadScene("Dashboard");
+        UiSceneTransition.Load("Dashboard", synchronous: true);
     }
 
     public void NextExperiment()

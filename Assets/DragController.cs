@@ -20,6 +20,11 @@ public class DragController : MonoBehaviour, IDragHandler, IEndDragHandler, IBeg
     [SerializeField, Range(0.05f, 0.5f)]
     private float returnDuration = 0.18f;
 
+    /// <summary>Raised when any draggable starts or ends a drag, and when one glides back after an invalid drop.</summary>
+    public static event System.Action<DragController> BeganDrag;
+    public static event System.Action<DragController> EndedDrag;
+    public static event System.Action<DragController> ReturnedToOrigin;
+
     private RectTransform rectTransform;
     private Vector2 dragStartPosition;
     private Transform dragStartParent;
@@ -38,6 +43,7 @@ public class DragController : MonoBehaviour, IDragHandler, IEndDragHandler, IBeg
             dragStartPosition = rectTransform.anchoredPosition;
             dragStartParent = rectTransform.parent;
         }
+        BeganDrag?.Invoke(this);
 
         if (objectName == null)
         {
@@ -99,6 +105,7 @@ public class DragController : MonoBehaviour, IDragHandler, IEndDragHandler, IBeg
             if (returnRoutine != null) StopCoroutine(returnRoutine);
             returnRoutine = StartCoroutine(ReturnToStart());
         }
+        EndedDrag?.Invoke(this);
     }
 
     // True while the item is still a free, unplaced draggable.
@@ -126,6 +133,7 @@ public class DragController : MonoBehaviour, IDragHandler, IEndDragHandler, IBeg
             returnRoutine = null;
             yield break;
         }
+        ReturnedToOrigin?.Invoke(this);
 
         if (UiMotion.Reduced)
         {

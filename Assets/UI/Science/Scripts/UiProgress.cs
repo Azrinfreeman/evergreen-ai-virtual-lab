@@ -8,7 +8,9 @@ using UnityEngine;
 /// </summary>
 public static class UiProgress
 {
+    public static event System.Action ProgressReset;
     private const string KeyPrefix = "ui.progress.";
+    private const string BestScoreSuffix = ".bestScore";
     private const int ActivityCount = 7;
     private static readonly string[] Stages = { "belajar", "eksperimen", "ujidiri" };
 
@@ -24,12 +26,85 @@ public static class UiProgress
         PlayerPrefs.Save();
     }
 
+    public static int GetQuizStars(int score, int maximum)
+    {
+        if (maximum <= 0 || score <= 0)
+        {
+            return 0;
+        }
+        if (score >= maximum)
+        {
+            return 3;
+        }
+        if (score * 5L >= maximum * 3L)
+        {
+            return 2;
+        }
+        return score * 5L >= maximum ? 1 : 0;
+    }
+
+    public static int GetBestQuizScore(string quizStageId)
+    {
+        return PlayerPrefs.GetInt(KeyPrefix + quizStageId + BestScoreSuffix, 0);
+    }
+
+    public static void RecordQuizResult(string quizStageId, int score, int maximum)
+    {
+        if (string.IsNullOrEmpty(quizStageId) || maximum <= 0)
+        {
+            return;
+        }
+
+        int boundedScore = Mathf.Clamp(score, 0, maximum);
+        if (boundedScore > GetBestQuizScore(quizStageId))
+        {
+            PlayerPrefs.SetInt(KeyPrefix + quizStageId + BestScoreSuffix, boundedScore);
+            PlayerPrefs.Save();
+        }
+    }
+
+    public const int Activities = ActivityCount;
+
+    /// <summary>Stages that exist for an activity: 1–2 have no experiment (19 stages in total).</summary>
+    public static string[] GetActivityStages(int activity)
+    {
+        return activity <= 2
+            ? new[] { "belajar", "ujidiri" }
+            : new[] { "belajar", "eksperimen", "ujidiri" };
+    }
+
+    /// <summary>Maximum quiz score per activity: 10 points per question (Uji Diri 7 has six questions).</summary>
+    public static int GetQuizMaximum(int activity)
+    {
+        return activity == 7 ? 60 : 50;
+    }
+
+    public static int GetActivityQuizStars(int activity)
+    {
+        return GetQuizStars(GetBestQuizScore("a" + activity + ".ujidiri"), GetQuizMaximum(activity));
+    }
+
+    public static int CountCompletedStages(int activity)
+    {
+        int count = 0;
+        foreach (string stage in GetActivityStages(activity))
+        {
+            if (IsComplete("a" + activity + "." + stage)) count++;
+        }
+        return count;
+    }
+
     /// <summary>Clears every stage of every activity. Called by "Set semula kemajuan".</summary>
     public static void ResetAll()
     {
         for (int activity = 1; activity <= ActivityCount; activity++)
+        {
             foreach (string stage in Stages)
+            {
                 PlayerPrefs.DeleteKey(KeyPrefix + "a" + activity + "." + stage);
+            }
+            PlayerPrefs.DeleteKey(KeyPrefix + "a" + activity + ".ujidiri" + BestScoreSuffix);
+        }
 
         // Keys written by the first version (scene name + stage number) are removed too.
         string[] legacyScenes =
@@ -42,5 +117,6 @@ public static class UiProgress
                 PlayerPrefs.DeleteKey(KeyPrefix + scene + ".stage" + stage);
 
         PlayerPrefs.Save();
+        ProgressReset?.Invoke();
     }
 }

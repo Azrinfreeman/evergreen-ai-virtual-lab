@@ -2,7 +2,21 @@
 
 This guide explains where the science UI feel components, colour settings, and learner switches live in the Unity project, how to edit them in the Inspector, and what hierarchy rules to preserve.
 
-The original revamp proposal ([UI_REVAMP_PLAN.md](../../UI_REVAMP_PLAN.md)) suggested a shared `UiFeelSettings.asset` ScriptableObject and Unity `.preset` assets. The implementation uses **serialized Inspector fields on each component** instead, so there is no `UiFeelSettings` or Preset file to sync—select the GameObject in the scene or prefab and edit its component directly.
+The existing scenes use serialized Inspector fields on each component. The cosmic pilot in `Assets/Scenes/Quiz/Uji Diri 6.unity` adds a shared theme asset for runtime feedback and selected motion values.
+
+### Entry, settings, and assistant
+
+- In `LoginPage`, edit the nickname field and four buttons under `Canvas/Lofin/Content`. The `UiExplorerProfile` components on that panel and Dashboard's `Top/ExplorerGreeting` share the same avatar order. Change the corresponding sprites and labels in both places to replace a badge. The nickname and choice are local. A blank nickname displays `Saintis Muda`.
+- In `LearningAssistant.prefab`, edit `TetapanPrompt/Panel` for the music and effects sliders, the progress-reset confirmation, and the existing switches. The master `Bunyi` switch preserves both slider levels. Audio levels scale the authored source volumes. Confirming a reset clears stages and best quiz scores, and refreshes the visible Dashboard.
+- Edit the three `ChatBoxAi/Content/StarterQuestions` button labels and their matching `SendStarterQuestion` event arguments together. The buttons send through the existing tutor; the Dashboard replies for local demo mode live in `DemoTutorScript.asset`.
+- `SceneController` and `NextExperimentController` keep their scene callbacks. `UiSceneTransition` handles the full-screen fade and skips it when `Kurangkan gerakan` is on. Experiment page changes within a scene still use the page controls.
+
+### Cosmic quiz pilot
+
+- Open `Assets/UI/Science/Settings/UiThemeAndFeelConfig.asset` in the Project window. For example, edit **Correct** to change the fill that appears when an answer is revealed, then run the quiz and choose an answer. Static surfaces, progress pill colors, and Unity button tints are currently edited on the scene components.
+- In `Canvas/Question`, the **Question Controller** owns the chosen state, feedback colors, and streak label. Keep the TextMeshPro answer label as child 0 on each answer. `UiTactileButton` compresses the **Shadow** bevel with a pointer press. Its duration comes from the shared theme.
+- Under `Canvas/TopRIght/Coin`, **PointsAwarded** and **PointSparkles** are optional effects driven by the existing score update. Adjust their placement on the RectTransform and the sparkle duration on **UiSparkleBurst**. The fixed star images are reused for each award.
+- In `Canvas/CongratPrompt/Image/Body`, the existing **Load Score** component on the result text records the best score for stable ID `a6.ujidiri` and reveals the authored **ResultStars**. **Cuba lagi** starts a fresh attempt. **Set semula kemajuan** clears that best score along with completion state. **Kurangkan gerakan** suppresses press motion, sparkles, and stagger while leaving result signals visible.
 
 ## 1. Files and Assets
 

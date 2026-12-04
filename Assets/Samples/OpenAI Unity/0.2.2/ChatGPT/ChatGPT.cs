@@ -32,6 +32,7 @@ namespace OpenAI
 
         [SerializeField] private TMPro.TextMeshProUGUI statusLabel;
         private bool sending;
+        [SerializeField] private Button[] starterButtons;
 
         [Header("Tutor source")]
         [SerializeField]
@@ -204,6 +205,18 @@ namespace OpenAI
                 : "Tutor mode: Live");
         }
 
+        public void SendStarterQuestion(string question)
+        {
+            if (sending || inputField == null || !inputField.IsInteractable()
+                || button == null || !button.IsInteractable() || string.IsNullOrWhiteSpace(question))
+            {
+                return;
+            }
+
+            inputField.text = question;
+            SendReply();
+        }
+
         private async void SendReply()
         {
             if (liveBlocked)
@@ -223,6 +236,7 @@ namespace OpenAI
             sending = true;
             button.interactable = false;
             inputField.interactable = false;
+            SetStarterButtonsInteractable(false);
             if (statusLabel != null) statusLabel.text = "Sedang menyediakan jawapan...";
 
             try
@@ -276,6 +290,22 @@ namespace OpenAI
                     sending = false;
                     if (button != null) button.interactable = true;
                     if (inputField != null) inputField.interactable = true;
+                    SetStarterButtonsInteractable(true);
+                }
+            }
+        }
+
+        private void SetStarterButtonsInteractable(bool interactable)
+        {
+            if (starterButtons == null)
+            {
+                return;
+            }
+            foreach (Button starter in starterButtons)
+            {
+                if (starter != null)
+                {
+                    starter.interactable = interactable;
                 }
             }
         }

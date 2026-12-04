@@ -14,8 +14,12 @@ public class ScoreController : MonoBehaviour
     [Header("Feedback (optional)")]
     [SerializeField] private UiFeedbackMotion coinMotion;
     [SerializeField, Range(0.1f, 0.8f)] private float countDuration = 0.4f;
+    [SerializeField] private TMP_Text pointsAwardedLabel;
+    [SerializeField] private UiSparkleBurst pointSparkles;
 
     private Coroutine counting;
+    private Coroutine pointsFeedback;
+    private int previousScore;
 
     void Awake()
     {
@@ -24,6 +28,24 @@ public class ScoreController : MonoBehaviour
 
     public void SetScore()
     {
+        int increase = score - previousScore;
+        previousScore = score;
+        if (increase > 0 && pointSparkles != null)
+        {
+            pointSparkles.Play();
+        }
+        if (increase > 0 && pointsAwardedLabel != null)
+        {
+            if (pointsFeedback != null)
+            {
+                StopCoroutine(pointsFeedback);
+            }
+            pointsAwardedLabel.gameObject.SetActive(false);
+            pointsAwardedLabel.text = $"+{increase} mata";
+            pointsAwardedLabel.gameObject.SetActive(true);
+            pointsFeedback = StartCoroutine(HidePointsFeedback());
+        }
+
         if (counting != null) StopCoroutine(counting);
         if (UiMotion.Reduced || !isActiveAndEnabled)
         {
@@ -32,6 +54,13 @@ public class ScoreController : MonoBehaviour
         }
         if (coinMotion != null) coinMotion.Pop();
         counting = StartCoroutine(CountUp());
+    }
+
+    private IEnumerator HidePointsFeedback()
+    {
+        yield return new WaitForSecondsRealtime(1.1f);
+        pointsAwardedLabel.gameObject.SetActive(false);
+        pointsFeedback = null;
     }
 
     private IEnumerator CountUp()

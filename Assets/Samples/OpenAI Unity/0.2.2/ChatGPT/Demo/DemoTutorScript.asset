@@ -125,6 +125,21 @@ MonoBehaviour:
       answer: Aktiviti 1 ialah Apakah STEM. Anda juga boleh mencuba Uji Diri, iaitu ujian soalan aneka pilihan dalam permainan ini.
       source: tablePrompts Akt1
     fallback: Saya boleh terangkan Aktiviti 1. Cuba tanya apa itu STEM atau tentang Uji Diri.
+  - behaviourKey: Dashboard
+    entries:
+    - keywords:
+      - stem
+      answer: STEM merangkumi sains, teknologi, kejuruteraan dan matematik. Pilih Aktiviti 1 untuk mengenali STEM.
+      source: 'Dashboard: Aktiviti 1'
+    - keywords:
+      - tujuan eksperimen
+      answer: Setiap eksperimen mempunyai tujuan tersendiri. Pilih Eksperimen pada kad aktiviti, kemudian baca Tujuan atau Arahan sebelum mula.
+      source: "Dashboard: kad aktiviti 3\u20137"
+    - keywords:
+      - uji diri
+      answer: Uji Diri ialah kuiz aneka pilihan. Pilih Uji diri pada kad aktiviti untuk menyemak pemahaman kamu.
+      source: 'Dashboard: kad aktiviti dan Uji Diri'
+    fallback: Saya boleh membantu dengan soalan sains berkaitan aktiviti atau eksperimen yang sedang anda buka. Cuba tanya tentang tujuan eksperimen itu.
   genericFallback: Saya boleh membantu dengan soalan sains berkaitan aktiviti atau eksperimen yang sedang anda buka. Cuba tanya tentang tujuan eksperimen itu.
   declineEntries:
   - keywords:

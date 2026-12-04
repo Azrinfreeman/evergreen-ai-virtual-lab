@@ -26,8 +26,12 @@ public class QuestionController : MonoBehaviour
     [SerializeField] private Color otherAnswerColor = new Color32(248, 231, 231, 255);
     [SerializeField] private TextMeshProUGUI feedbackLabel;
     [SerializeField] private QuizProgressPills progressPills;
+    [SerializeField] private UiThemeConfig quizTheme;
+    [SerializeField] private TMP_Text streakLabel;
+    [SerializeField] private UiFeedbackMotion avatarMotion;
     private bool answerLayoutDirty = true;
     private int pickedIndex = -1;
+    private int correctStreak;
 
     void defaultAvatarFace()
     {
@@ -127,7 +131,7 @@ public class QuestionController : MonoBehaviour
         {
             answerBtn[i].GetComponent<Button>().onClick.RemoveAllListeners();
             int optionIndex = i;
-            answerBtn[i].GetComponent<Button>().onClick.AddListener(() => pickedIndex = optionIndex);
+            answerBtn[i].GetComponent<Button>().onClick.AddListener(() => PickAnswer(optionIndex));
 
             answerBtn[i].GetChild(0).GetComponent<TextMeshProUGUI>().text = QuestionList
                 .instance
@@ -161,6 +165,22 @@ public class QuestionController : MonoBehaviour
         }
     }
 
+    private void PickAnswer(int optionIndex)
+    {
+        pickedIndex = optionIndex;
+        if (quizTheme == null)
+        {
+            return;
+        }
+
+        Transform answer = answerBtn[optionIndex];
+        TextMeshProUGUI label = answer.GetChild(0).GetComponent<TextMeshProUGUI>();
+        answer.GetComponent<Image>().color = quizTheme.Gold;
+        label.color = quizTheme.Ink;
+        label.text = "Pilihan anda: " + label.text;
+        answerLayoutDirty = true;
+    }
+
     void disableAllButtons(bool boolean)
     {
         if (!boolean && feedbackLabel != null)
@@ -184,6 +204,12 @@ public class QuestionController : MonoBehaviour
             .QuestionOnAnswersBtn[countStep]
             .answeOnBtn;
         if (progressPills != null) progressPills.Record(countQuestion, pickedIndex == correctIndex);
+        if (quizTheme != null)
+        {
+            RevealThemedAnswers(correctIndex);
+            return;
+        }
+
         for (int i = 0; i < answerBtn.Count; i++)
         {
             bool picked = i == pickedIndex;
@@ -207,12 +233,79 @@ public class QuestionController : MonoBehaviour
         }
     }
 
+    private void RevealThemedAnswers(int correctIndex)
+    {
+        bool answeredCorrectly = pickedIndex == correctIndex;
+        if (answeredCorrectly)
+        {
+            correctStreak++;
+            if (avatarMotion != null)
+            {
+                avatarMotion.Pop();
+            }
+        }
+        else
+        {
+            correctStreak = 0;
+        }
+
+        if (streakLabel != null)
+        {
+            streakLabel.gameObject.SetActive(correctStreak >= 2);
+            streakLabel.text = $"{correctStreak} betul berturut-turut";
+        }
+        if (feedbackLabel != null)
+        {
+            feedbackLabel.text = answeredCorrectly ? "Jawapan anda betul" : "Semak jawapan betul di bawah";
+        }
+
+        var answers = QuestionList.instance.questionlist[countQuestion].QuestionOnAnswersBtn[countStep].answer;
+        for (int i = 0; i < answers.Count; i++)
+        {
+            Transform answer = answerBtn[i];
+            Image fill = answer.GetComponent<Image>();
+            TextMeshProUGUI label = answer.GetChild(0).GetComponent<TextMeshProUGUI>();
+            UiFeedbackMotion motion = answer.GetComponent<UiFeedbackMotion>();
+            label.text = answers[i];
+            label.color = Color.white;
+
+            if (i == correctIndex)
+            {
+                fill.color = quizTheme.Correct;
+                label.text = i == pickedIndex ? "Pilihan anda · Betul: " + label.text : "Betul: " + label.text;
+                if (motion != null)
+                {
+                    motion.Pop();
+                }
+            }
+            else if (i == pickedIndex)
+            {
+                fill.color = quizTheme.Wrong;
+                label.text = "Pilihan anda · Salah: " + label.text;
+                if (motion != null)
+                {
+                    motion.Wobble();
+                }
+            }
+            else
+            {
+                fill.color = quizTheme.Muted;
+            }
+        }
+    }
+
     void resetButton()
     {
         if (feedbackLabel != null) feedbackLabel.text = "";
         for (int i = 0; i < answerBtn.Count; i++)
         {
-            answerBtn[i].GetComponent<Image>().color = answerColor;
+            Image fill = answerBtn[i].GetComponent<Image>();
+            fill.color = answerColor;
+            if (quizTheme != null)
+            {
+                fill.color = quizTheme.Choice;
+                answerBtn[i].GetChild(0).GetComponent<TextMeshProUGUI>().color = Color.white;
+            }
         }
     }
 

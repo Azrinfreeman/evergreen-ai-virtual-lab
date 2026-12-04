@@ -13,6 +13,7 @@ public sealed class UiProgressBadgeGroup : MonoBehaviour
 
     private void OnEnable()
     {
+        UiProgress.ProgressReset += Refresh;
         Refresh();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -20,6 +21,7 @@ public sealed class UiProgressBadgeGroup : MonoBehaviour
 
     private void OnDisable()
     {
+        UiProgress.ProgressReset -= Refresh;
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 

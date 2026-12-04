@@ -18,11 +18,11 @@ public class SceneController : MonoBehaviour
 
     public void ReloadScene()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        UiSceneTransition.Load(SceneManager.GetActiveScene().name, synchronous: true);
     }
 
     public void ChangeScene(string sceneName)
     {
-        SceneManager.LoadSceneAsync(sceneName);
+        UiSceneTransition.Load(sceneName);
     }
 }
