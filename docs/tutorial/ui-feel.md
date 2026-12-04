@@ -133,6 +133,12 @@ Progress is saved per stage with an explicit id, `a{1-7}.belajar`, `a{1-7}.ekspe
 - **Trigger-drop delay on `returnToOrigin`:** `DragController.ReturnToStart()` waits **two `FixedUpdate` steps** after `OnEndDrag` before checking whether the item was reparented or disabled by `ItemSlot.OnTriggerStay2D`. Do not remove those waits, or `akt6` physics drops will snap back before the trigger fires.
 - **Scene-load sound guard:** `UiPlaySoundOnEnable.OnEnable()` ignores activations while `Time.timeSinceLevelLoad < 0.5f` so objects that start active in a scene do not play a sound cue on load.
 
+### Adjust the desktop layout
+
+- In **Dashboard**, the Canvas Scaler uses **Expand** with a 1920 × 1080 reference. The lesson illustrations have vertical room at 2560 × 1080. The **PasportSains** RectTransform under the Overview header uses a horizontal anchor of 0.8 so the medals stay clear of the assistant as the viewport widens.
+- In **akt3, akt5, akt6, and akt7**, edit the top-right **Uji diri** button on the scene Canvas to adjust its placement. Check it beside the assistant at 1024 × 768 and 1280 × 1024 after editing.
+- In **akt4**, the apparatus buttons labeled **Buka** and **Masukkan** use their existing Image and Button components. Keep both RectTransform dimensions at least 92 reference units to retain a 48 px target at 1024 × 768. The completion note in **akt3** is editable under `Canvas/Experiments/Content/17/Button/CompletionCard`.
+
 ## 6. Verification Status and Limitations
 
 - **Verified in Editor Play Mode (scripted):**

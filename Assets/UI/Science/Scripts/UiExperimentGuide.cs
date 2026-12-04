@@ -38,12 +38,38 @@ public sealed class UiExperimentGuide : MonoBehaviour
         new SlotRule { slotType = "katod", itemName = "katodElektrod" },
         new SlotRule { slotType = "katod2", itemName = "katodElektrod2" },
     };
+    [Header("Trigger targets (pages whose drops are physics triggers, not ItemSlots)")]
+    [SerializeField] private TriggerCue[] triggerCues = new TriggerCue[0];
+
+    /// <summary>
+    /// One receiving trigger area per rule. The outline is an input-transparent ring the
+    /// Inspector assigns; the script keeps it aligned to the target while it is shown, so its
+    /// bounds stay independent of the apparatus and physics objects. itemName null or "*"
+    /// matches every draggable on the page.
+    /// </summary>
+    [System.Serializable]
+    public struct TriggerCue
+    {
+        [Tooltip("Name of the page root this cue belongs to, e.g. \"3 (1)\". \"*\" matches every page; empty matches none.")]
+        public string pageName;
+        [Tooltip("Name of the dragged item that reveals the cue while dragging. Leave empty or \"*\" for any draggable.")]
+        public string itemName;
+        [Tooltip("Receiving trigger area the outline is drawn around.")]
+        public RectTransform target;
+        [Tooltip("Input-transparent outline ring shown around the target while the cue is active.")]
+        public Image outline;
+        [Tooltip("Extra space between the outline and the target's rect, in canvas units.")]
+        public float outlinePadding;
+        [Tooltip("Malay action label shown with the outline.")]
+        public string label;
+    }
 
     private readonly List<Graphic> glowing = new List<Graphic>();
     private readonly Dictionary<Graphic, Color> glowRestore = new Dictionary<Graphic, Color>();
     private readonly Dictionary<Transform, Vector3> scaleRestore = new Dictionary<Transform, Vector3>();
     private Coroutine hintRoutine;
     private Coroutine messageRoutine;
+    private TriggerCue? activeCue;
     private Transform idlePage;
     private float lastInputTime;
     private bool idleHintShown;
@@ -67,6 +93,8 @@ public sealed class UiExperimentGuide : MonoBehaviour
         if (hintButton != null) hintButton.onClick.RemoveListener(ShowHint);
         StopHint();
         ClearGlow();
+        DeactivateCue();
+        HideMessage();
     }
 
     private void Update()
@@ -83,6 +111,9 @@ public sealed class UiExperimentGuide : MonoBehaviour
         {
             lastInputTime = Time.unscaledTime;
             if (hintRoutine != null && !IsHintButtonClick()) StopHint();
+            // A cue shown by Petunjuk or idle time ends on the next input; a drag cue stays
+            // until the drag ends.
+            if (activeCue != null && !dragging && !IsHintButtonClick()) DeactivateCue();
         }
 
         if (!idleHintShown && !dragging && idleSeconds > 0f && page != null && Time.unscaledTime - lastInputTime >= idleSeconds)
@@ -95,10 +126,13 @@ public sealed class UiExperimentGuide : MonoBehaviour
     public void ShowHint()
     {
         StopHint();
-        List<Transform> targets = HintTargets(ActivePage());
+        Transform page = ActivePage();
+        TriggerCue? cue = CueFor(page, null);
+        if (cue != null) ActivateCue(cue.Value, false);
+        List<Transform> targets = HintTargets(page);
         if (targets.Count == 0) return;
         hintRoutine = StartCoroutine(PulseTargets(targets));
-        ShowMessage(hintMessage);
+        if (cue == null) ShowMessage(hintMessage);
     }
 
     private void OnBeganDrag(DragController item)
@@ -108,6 +142,15 @@ public sealed class UiExperimentGuide : MonoBehaviour
         StopHint();
         ClearGlow();
         HideMessage();
+        TriggerCue? cue = null;
+        Transform page = ActivePage();
+        if (page != null && item.transform.IsChildOf(page)) cue = CueFor(page, item.name);
+        if (cue != null)
+        {
+            // The outline is the feedback on trigger pages; it stays until the drag ends.
+            ActivateCue(cue.Value, true);
+            return;
+        }
         foreach (ItemSlot slot in OpenSlots(ActivePage()))
         {
             if (Accepts(slot, item.name)) Glow(slot.GetComponent<Graphic>());
@@ -119,6 +162,8 @@ public sealed class UiExperimentGuide : MonoBehaviour
         dragging = false;
         lastInputTime = Time.unscaledTime;
         ClearGlow();
+        DeactivateCue();
+        HideMessage();
     }
 
     private void OnReturnedToOrigin(DragController item)
@@ -255,11 +300,61 @@ public sealed class UiExperimentGuide : MonoBehaviour
         glowRestore.Clear();
     }
 
+    private TriggerCue? CueFor(Transform page, string itemName)
+    {
+        if (page == null) return null;
+        foreach (TriggerCue cue in triggerCues)
+        {
+            if (cue.target == null) continue;
+            bool pageMatch = cue.pageName == "*" || cue.pageName == page.name;
+            if (!pageMatch) continue;
+            if (itemName == null) return cue;
+            bool itemMatch = string.IsNullOrEmpty(cue.itemName) || cue.itemName == "*" || cue.itemName == itemName;
+            if (itemMatch) return cue;
+        }
+        return null;
+    }
+
+    private void ActivateCue(TriggerCue cue, bool persist)
+    {
+        activeCue = cue;
+        if (cue.outline != null && cue.target != null)
+        {
+            cue.outline.raycastTarget = false;
+            cue.outline.transform.SetParent(cue.target.parent, false);
+            var rt = (RectTransform)cue.outline.transform;
+            rt.anchorMin = cue.target.anchorMin;
+            rt.anchorMax = cue.target.anchorMax;
+            rt.pivot = cue.target.pivot;
+            rt.anchoredPosition = cue.target.anchoredPosition;
+            float pad = cue.outlinePadding;
+            rt.sizeDelta = cue.target.sizeDelta + new Vector2(pad, pad) * 2f;
+            cue.outline.gameObject.SetActive(true);
+            cue.outline.transform.SetAsLastSibling();
+        }
+        ShowMessage(cue.label, persist);
+    }
+
+    private void DeactivateCue()
+    {
+        if (activeCue == null) return;
+        Image outline = activeCue.Value.outline;
+        if (outline != null && outline.gameObject != null) outline.gameObject.SetActive(false);
+        activeCue = null;
+    }
+
     private void ShowMessage(string text)
+    {
+        ShowMessage(text, false);
+    }
+
+    private void ShowMessage(string text, bool persist)
     {
         if (messageRoot == null || messageLabel == null) return;
         if (messageRoutine != null) StopCoroutine(messageRoutine);
         messageLabel.text = text;
+        messageRoot.SetActive(true);
+        if (persist) return;
         messageRoutine = StartCoroutine(HideMessageLater());
     }
 
