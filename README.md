@@ -28,11 +28,9 @@ Progress is stored only on the device that played. The only network calls come f
 
 [Watch the teaser](trailer/out/player-journey-teaser.mp4) (1080p60, 74 seconds). It follows a learner through the real app: login, choosing Aktiviti 4, a lesson, dragging apparatus in the lab, asking the assistant two questions, and finishing with the Uji Diri quiz.
 
-## Earlier trailer
+## Trailer
 
-[![Watch the Evergreen STEM Virtual Lab trailer on YouTube](https://img.youtube.com/vi/xLwLS0q_fRw/hqdefault.jpg)](https://youtu.be/xLwLS0q_fRw)
-
-[Watch the trailer on YouTube](https://youtu.be/xLwLS0q_fRw) or the [10-second silent tutor loop](trailer/out/readme-loop.mp4).
+[Watch the 60-second Evergreen STEM Virtual Lab trailer](trailer/out/evergreen-virtual-lab-60s.mp4) (60 seconds). Or see the [10-second silent tutor loop](trailer/out/readme-loop.mp4).
 
 **About the tutor in the videos:** the assistant's answers in the teaser, the trailer and the loop are the app's scripted demo replies, not OpenAI output, and the teaser works without an OpenAI account. A live OpenAI tutor needs your own key in the Editor (see [`docs/OPENAI_SETUP.md`](docs/OPENAI_SETUP.md)).
 
