@@ -212,6 +212,21 @@ Use existing state changes/events for new presentation updates instead of adding
 
 ## Implementation stages
 
+
+### Status reconciliation - 2026-12-04 (current)
+
+Use this table for current status. The November table below and the checkboxes in this section are the original plan. They predate the approved cosmic rollout and are not current.
+
+| Stage | Status | Evidence / what is open |
+|---|---|---|
+| 0 Baseline | Done | Stage 0 findings and the 2026-11-10 scan in `Temp/qa_screens`. |
+| 1 First slice (akt4 + Dashboard) | Superseded by the approved rollout | akt4 placement cues (2026-12-04) and the Dashboard pilot. Open: owner review of the cue label `Gerakkan tiub di atas plat`. |
+| 2 Entry, activities, lessons | Done for the cosmic pass | Dashboard Overview restyle, A1-A7 lesson styling, six-size matrix (smallest target 49 px), owner approved the pilot (2026-12-04). Open: owner mouse and keyboard pass on the Dashboard and lessons. |
+| 3 Experiments | Partly done | akt6 pilot, rollout to akt3/4/5/7 (step track, cards, guidance), akt6 decorative wires disabled, akt4 cues on `3 (1)`, `2 (2)`, `5 (3)`. Open: full akt6 run, the branches in the verification gaps (akt3 observation, akt4 timed gates, akt5 Hasil, akt7 dialog and retry), Malay label review, akt4 at 4:3, owner mouse pass. |
+| 4 Quizzes | Done for the cosmic pilot | Uji Diri 6 pilot, rollout to 1-5 and 7, six-size matrix with reduced motion, scripted scores matched baseline. Open: owner physical mouse and keyboard pass on the restyled quizzes. |
+| 5 Overlays, dialogs, input | Done with open items | Entry, Tetapan (music and effects sliders, two-step reset), starter questions, scene fade (slice 4). Open: live tutor, keyboard Tab order on the new stations, owner walkthrough. |
+| 6 Player and hand-off | Partly done | `docs/tutorial/ui-feel.md` reconciled 2026-12-04. The Windows player predates the December restyle, so rebuild before the next player check. Open: manual mouse and keyboard playthrough, audio check in the player. |
+
 Implement sequentially. Each stage requires its own inspection, a small reviewable change, saved assets, and the listed evidence before moving on. Keep existing user edits intact; the working tree already contains package/settings/sample-script changes and untracked documentation/screenshots.
 
 ### Status reconciliation - 2026-11-12

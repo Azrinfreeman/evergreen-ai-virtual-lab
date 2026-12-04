@@ -23,8 +23,8 @@ The existing scenes use serialized Inspector fields on each component. The cosmi
 | Path | Role |
 |---|---|
 | `Assets/UI/Science/Scripts/UiMotion.cs` | Static `UiMotion.Reduced` switch (`PlayerPrefs` key `ui.reduceMotion`) |
-| `Assets/UI/Science/Scripts/UiSound.cs` | Static `UiSound.Enabled` switch (`PlayerPrefs` key `ui.sound`, default `1`); mutes `Sfx`, `MusicLoopingController`, and `UiPlaySoundOnEnable` sources on scene load |
-| `Assets/UI/Science/Scripts/UiSettingsPrompt.cs` | Controller for the "Tetapan" dialog (`Kurangkan gerakan` and `Bunyi` toggles) |
+| `Assets/UI/Science/Scripts/UiSound.cs` | Static `UiSound.Enabled` switch (`PlayerPrefs` key `ui.sound`, default `1`); mutes `Sfx`, `MusicLoopingController`, and `UiPlaySoundOnEnable` sources on scene load. Music and effects levels (`ui.volume.music`, `ui.volume.sfx`, default `1`) scale the authored source volumes |
+| `Assets/UI/Science/Scripts/UiSettingsPrompt.cs` | Controller for the "Tetapan" dialog: motion and sound switches, music and effects sliders, and the two-step progress reset |
 | `Assets/UI/Science/Scripts/UiPopOnEnable.cs` | One-shot scale pop when an object becomes active (slot `tick` children) |
 | `Assets/UI/Science/Scripts/UiScaleInOnEnable.cs` | Ease-out cubic scale-in when a hidden action button (`Seterusnya`) appears |
 | `Assets/UI/Science/Scripts/UiDragLift.cs` | Scales a draggable while `DragController` is active and being dragged |
@@ -40,6 +40,14 @@ The existing scenes use serialized Inspector fields on each component. The cosmi
 | `Assets/UI/Science/Scripts/UiProgressMarker.cs` | Sets one progress id complete when its finish object activates |
 | `Assets/UI/Science/Scripts/UiProgressBadge.cs` | Shows the "Selesai" chip on a Dashboard hub station when its id is complete |
 | `Assets/UI/Science/Scripts/UiProgressBadgeGroup.cs` | Refreshes every badge under the Dashboard `Into` object when it becomes active or a scene loads |
+| `Assets/UI/Science/Scripts/UiExperimentGuide.cs` | Experiment guidance: Petunjuk hint, idle hint after 15 s, valid-slot glow, invalid-drop message, and `TriggerCue` rings for physics-trigger drops. It only observes `DragController` events and never completes a step |
+| `Assets/UI/Science/Scripts/UiExperimentStepTrack.cs` | Reads "Langkah N daripada M" from the page title and lights the step dots |
+| `Assets/UI/Science/Scripts/UiSceneTransition.cs` | Full-screen fade (`0.09 s` each way) around scene loads; skipped with `Kurangkan gerakan`. Logs a warning if a scene is missing from Build Settings |
+| `Assets/UI/Science/Scripts/UiExplorerProfile.cs` | Nickname (`ui.profile.nickname`) and avatar (`ui.profile.avatar`) on LoginPage and the Dashboard greeting |
+| `Assets/UI/Science/Scripts/UiActivityCardProgress.cs` | Dashboard activity card stage chips, ticks, and quiz stars |
+| `Assets/UI/Science/Scripts/UiPassportSummary.cs` | Dashboard Pasport Sains totals: stars out of 21, stages out of 19, and seven activity medals |
+| `Assets/UI/Science/Scripts/UiTactileButton.cs` | Press-depth motion on a button's bevel `Shadow`; reads timing from the theme |
+| `Assets/UI/Science/Scripts/UiThemeConfig.cs` | Shared colour, motion, and feedback values. Asset: `Assets/UI/Science/Settings/UiThemeAndFeelConfig.asset` |
 | `Assets/UI/Science/Prefabs/LearningAssistant.prefab` | Shared persistent overlay (`CanvasPrime` / `LearningAssistant`) containing the brain button, `Tetapan` chip, chat box, and `TetapanPrompt` dialog |
 | `Assets/UI/Science/Sprites/SlotCue.png` | 9-sliced cyan frame (`#4FC3F7` border, faint cyan fill) used on `ItemSlot` images |
 | `Assets/DragController.cs` | Existing drag script extended with `returnToOrigin` and `returnDuration` |
@@ -60,6 +68,10 @@ The existing scenes use serialized Inspector fields on each component. The cosmi
 | `UiPlaySoundOnEnable` | Slot `tick`s, `Seterusnya` buttons, `CompletionCard` | `clip` (`touchglass` or `yay`), `volume` `0.55` (`0.28` on steps, `0.6` on completion), `pitch` `1` (`1.15` on steps) |
 | `DragController` | Experiment draggables | `returnToOrigin` (enabled in `akt6`, off elsewhere), `returnDuration` `0.18` s |
 | `ScoreController` | Quiz score manager | `coinMotion` (`UiFeedbackMotion`), `countDuration` `0.4` s |
+| `UiExperimentGuide` | One per experiment scene | `pages` (page container), `ignore`, `slotRules` (slot type → item name), `triggerCues`, `hintButton` (Petunjuk), `messageRoot`/`messageLabel`, `hintMessage`, `invalidDropMessage`, `idleSeconds` `15` |
+| `UiExperimentStepTrack` | Experiment step track in the header | `pages`, `ignore`, `dots`, `digits`, `showOnlyOnSteps`, `pendingDot`, `pendingDigit` |
+| `UiTactileButton` | Quiz and experiment buttons with a bevel `Shadow` | `theme` (`UiThemeConfig`), `bevel` (`Shadow`) |
+| `UiSettingsPrompt` | `TetapanPrompt` in `LearningAssistant.prefab` | Motion and sound switches with labels, `musicVolume` and `effectsVolume` sliders with value labels, `onColor` `#166534`, `offColor` `#46556B`, reset button and confirmation |
 
 ## 3. Common Manual Edits
 
@@ -103,12 +115,30 @@ Button states and quiz feedback colours are stored on standard uGUI / custom com
    - `UiPlaySoundOnEnable` (`clip = Assets/sfx/touchglass.wav`, `volume = 0.55`, `pitch = 1`)
 4. **Expected result:** When an item is dropped into the slot and `tick` activates, the cyan slot border hides, the tick pops to `1.08×` and settles at its original scale, and `touchglass` plays once.
 
+### Add a placement cue (physics-trigger drops)
+
+Use this for drops that go through a physics trigger rather than an `ItemSlot`, as in akt4. The cue only shows the target. It never completes a step, so the existing trigger script still decides success.
+
+1. Select the scene's `UiExperimentGuide` object and add an entry to `triggerCues`:
+   - `pageName`: the page root's name, for example `3 (1)`. `*` matches every page; empty matches nothing.
+   - `itemName`: the dragged item that reveals the cue. Leave empty or `*` for any draggable.
+   - `target`: the receiving trigger's `RectTransform`.
+   - `outline`: an `Image` with `Raycast Target` off, using `Assets/UI Rich/circle_frame_medium.png`.
+   - `outlinePadding` and `label`: a Malay action label.
+2. **Rules:** Petunjuk or idle time shows every matching ring on the page, so one page can show two. A target that is already inactive (used) shows no ring. Any drag start clears hint rings. Releasing the drag hides the cue.
+3. **Current entries:** `3 (1)` plasmid2 → tube trigger; `2 (2)` plasmid → both petri-dish tubes; `5 (3)` `Image` → `colliderCircle`.
+4. **Expected result:** a matching drag shows its ring, an unrelated drag shows none, and dropping into the target hides it.
+
 ## 4. Learner Settings (`Tetapan`)
 
 The learner can open **Tetapan** from the chip directly under the top-right brain button in every scene (owned by `Assets/UI/Science/Prefabs/LearningAssistant.prefab`):
 
 - **Kurangkan gerakan (`UiMotion.Reduced`, key `ui.reduceMotion`):** when set to `Hidup`, `UiPopOnEnable`, `UiScaleInOnEnable`, `UiDragLift`, `UiFeedbackMotion`, `UiCardHover`, `ScoreController`, and `DragController` skip their animations and apply the final state immediately.
 - **Bunyi (`UiSound.Enabled`, key `ui.sound`):** when set to `Mati`, `UiSound.Apply()` mutes all `AudioSource`s under the `Sfx` root, `MusicLoopingController` background music, and all `UiPlaySoundOnEnable` components across scene loads.
+- **Muzik and Kesan bunyi sliders (`ui.volume.music`, `ui.volume.sfx`):** each scales its own authored source volume and leaves the other unchanged. Master `Bunyi` off mutes both, and the levels are kept for when it is turned back on.
+- **Set semula kemajuan:** the first press asks for confirmation. Confirming calls `UiProgress.ResetAll()`, which clears all 21 stage ids and the best quiz scores, then refreshes the Dashboard. Cancelling keeps all progress.
+- **Starter questions:** the three one-tap questions in the assistant send through the existing tutor. Local mode answers from `DemoTutorScript.asset`.
+- **Kurangkan gerakan** also turns off `UiTactileButton` press motion, the experiment hint pulse and the scene fade in `UiSceneTransition`. Final states still apply immediately.
 
 > **Testing tip:** If `UiDragLift` or `UiPopOnEnable` appears to do nothing in the Editor, open `Tetapan` in Play Mode (or check `PlayerPrefs.GetInt("ui.reduceMotion")`) and verify that `Kurangkan gerakan` is `Mati`.
 
@@ -131,6 +161,9 @@ Progress is saved per stage with an explicit id, `a{1-7}.belajar`, `a{1-7}.ekspe
   - Attach new feel scripts directly to existing objects, or add purely visual objects (`StepDoneLabel`, `CompletionCard`, `PageIndicator`) as **last children** with `raycastTarget = false`.
 - **Collider scaling during drag:** `UiDragLift` scales the dragged `Transform`, which also scales its `BoxCollider2D`. In `akt6` and `akt7` (`ItemSlot.OnTriggerStay2D`), re-test drops after increasing `liftScale`.
 - **Trigger-drop delay on `returnToOrigin`:** `DragController.ReturnToStart()` waits **two `FixedUpdate` steps** after `OnEndDrag` before checking whether the item was reparented or disabled by `ItemSlot.OnTriggerStay2D`. Do not remove those waits, or `akt6` physics drops will snap back before the trigger fires.
+- **Experiment guidance is read-only:** `UiExperimentGuide` mirrors each `ItemSlot`'s accept rules and each `TriggerCue`. It never places items or completes steps, so step outcomes stay with the existing scripts.
+- **akt6 decorative wires:** the 45 `wayar (N)` pieces have `DragController` and `UiDragLift` disabled, not removed. A drag on a wire goes to its electrode or nowhere. Re-enable them only if a wire becomes a real drop item.
+- **akt4 burner and `Dawai (1)` wire loop (pages `4`–`5 (4)`):** these sit under each page's `Content` child, which is inactive in the scene. No script activates them, and their logic is akt3-only. Leave them as they are.
 - **Scene-load sound guard:** `UiPlaySoundOnEnable.OnEnable()` ignores activations while `Time.timeSinceLevelLoad < 0.5f` so objects that start active in a scene do not play a sound cue on load.
 
 ### Adjust the desktop layout
@@ -141,12 +174,25 @@ Progress is saved per stage with an explicit id, `a{1-7}.belajar`, `a{1-7}.ekspe
 
 ## 6. Verification Status and Limitations
 
-- **Verified in Editor Play Mode (scripted):**
-  - `Uji Diri 1`–`7` progress pills, answer feedback motion, score count-up, and dialog focus.
-  - `akt3`–`akt7` tick pops, slot-cue hiding, drag lift (`1.00 → 1.08 → 1.00`), `Seterusnya` scale-in, and sound cues.
-  - `akt6` `returnToOrigin` on valid drops, outside drops, and wrong-electrode drops with `Kurangkan gerakan` both on and off.
-  - `Tetapan` switches persisting in `PlayerPrefs` and muting `Sfx`, music, and `UiPlaySoundOnEnable` across scene loads.
-- **Not yet verified:**
-  - Physical mouse/touch drag walkthroughs across all five experiments (quiz mouse/keyboard was verified by the owner).
-  - Listening to audio cues in a standalone desktop player build (`Temp/ScienceUIBuild` needs to be rebuilt after the latest scene edits).
-  - Progress chips through real finish routes. Only `a6.eksperimen` and `a4.belajar` were checked, by activating the marker in Play Mode. The other ids were set by script.
+Status as of 2026-12-04. Evidence is in `IMPLEMENTATION.md` (approved cosmic rollout) and in `Temp/qa_screens/` (local, not committed). "Scripted" means Play Mode with synthetic events, not physical input.
+
+- **Verified, scripted in Play Mode (Unity 6000.6.7f1):**
+  - `Uji Diri 1`–`7`: answer feedback, score and stars, streak, progress pills, retry, best-score persistence, and quiz start and result at six sizes with reduced motion on and off. Scores matched baseline (40/50 on quizzes 1–5, 50/60 on quiz 7).
+  - Dashboard: Overview, activity cards, Pasport Sains totals, lesson chains, and hub navigation at six sizes. Arrow keys move between cards.
+  - `akt3`–`akt7`: step track, instruction card, Petunjuk and idle hints, valid-slot glow, invalid-drop message, tick pop, `Seterusnya` scale-in, and `Langkah selesai`. Smallest hit target at 1024 × 768 was 49 px in `akt3`/`akt4`/`akt5`/`akt7` and 57 px in `akt6`.
+  - `akt6` `returnToOrigin` on valid, outside, and wrong-electrode drops. Decorative wires move nothing.
+  - `akt4` placement cues on `3 (1)`, `2 (2)`, and `5 (3)` at 1024 × 768 and 2560 × 1080. Rings and labels appear and clear as described above.
+  - Entry and settings: nickname and avatar, one-tap default entry, music and effects volumes, confirmed reset, scene fade with reduced motion, and one assistant and one EventSystem on direct and routed entry.
+  - `Tetapan` switches persist in `PlayerPrefs` and mute `Sfx`, music, and `UiPlaySoundOnEnable` across scene loads.
+  - Console had 0 errors in each December pass.
+- **Standalone build:** the Windows player at 1280 × 720 (slice 5) ran LoginPage → Aktiviti 1 lesson → akt7 → Uji Diri 1 → retry → exit. That build predates the December restyle, so rebuild `Temp/ScienceUIBuild` before the next player check.
+- **Not verified:**
+  - Physical mouse and keyboard passes. Owner pass still open for the Dashboard, lessons, restyled quizzes, and experiments.
+  - Full `akt6` run to the final measurement.
+  - Experiment branches listed as open in `IMPLEMENTATION.md`: `akt3` final observation screen, `akt4` timed gates and alternate states, `akt5` Hasil views, and `akt7` dialog and retry.
+  - Live tutor. Every check used the local demo tutor.
+  - Malay apparatus labels. Review needs a verified term list from the owner or a teacher. The only wording added so far is the cue labels.
+  - Cue label `5 (3)` "Gerakkan tiub di atas plat" needs owner review.
+  - `akt4` at 4:3: the bench draws small because the canvas scales by width. Every experiment shares that setting, so it needs a decision.
+  - Audio cues in a rebuilt player.
+  - Progress chips through real finish routes. Only `a6.eksperimen` and `a4.belajar` were exercised by activating the marker in Play Mode. The other ids were set by script.
